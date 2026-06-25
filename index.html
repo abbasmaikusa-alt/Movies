@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Netflix Movies</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<header>
+
+<h1>Netflix Movies</h1>
+
+<input
+id="search"
+placeholder="Search movies..."
+onkeyup="searchMovies()">
+
+<button onclick="logout()">
+Logout
+</button>
+
+</header>
+
+<div class="container">
+
+<div class="movies" id="movies">
+
+Loading...
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { db,auth } from "./firebase.js";
+
+import {
+collection,
+onSnapshot
+}
+from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+import {
+signOut
+}
+from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+const moviesDiv=document.getElementById("movies");
+
+onSnapshot(
+
+collection(db,"movies"),
+
+(snapshot)=>{
+
+moviesDiv.innerHTML="";
+
+snapshot.forEach(doc=>{
+
+const movie=doc.data();
+
+moviesDiv.innerHTML+=`
+
+<div class="movie">
+
+<img src="${movie.poster}">
+
+<h2 class="title">
+${movie.title}
+</h2>
+
+<p>
+${movie.category}
+</p>
+
+<a href="${movie.video}"
+target="_blank">
+
+Watch Movie
+
+</a>
+
+</div>
+
+`;
+
+});
+
+}
+
+);
+
+window.searchMovies=function(){
+
+let input=
+document.getElementById("search")
+.value.toLowerCase();
+
+let cards=
+document.querySelectorAll(".movie");
+
+cards.forEach(card=>{
+
+let title=
+card.querySelector(".title")
+.textContent.toLowerCase();
+
+if(title.includes(input))
+card.style.display="block";
+else
+card.style.display="none";
+
+});
+
+}
+
+window.logout=function(){
+
+signOut(auth);
+
+window.location="login.html";
+
+}
+
+</script>
+
+</body>
+</html>
